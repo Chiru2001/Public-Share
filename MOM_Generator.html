@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOM GENERATOR Pro | INDO-MIM</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --bg: #0b0f1a;
+            --card-bg: rgba(23, 32, 53, 0.8);
+            --text: #f1f5f9;
+            --accent: #8b5cf6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+
+        body { 
+            background-color: var(--bg); 
+            background-image: radial-gradient(circle at 50% -20%, #1e293b, var(--bg));
+            color: var(--text); 
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- Animations --- */
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 5px var(--primary); } 50% { box-shadow: 0 0 20px var(--primary); } }
+
+        .page {
+            position: absolute; width: 100%; height: 100%;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; text-align: center;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .active { display: flex; }
+
+        /* --- Modern UI Components --- */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%; max-width: 450px;
+        }
+
+        h1 { font-size: 3rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 1rem; background: linear-gradient(to bottom right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .btn {
+            padding: 14px 28px; border-radius: 12px; border: none; cursor: pointer;
+            font-weight: 600; font-size: 1rem; transition: all 0.3s ease;
+            display: inline-flex; align-items: center; gap: 8px; color: white;
+        }
+        .btn-primary { background: var(--primary); box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.39); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5); }
+        
+        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.2); }
+        .btn-outline:hover { background: rgba(255,255,255,0.05); }
+
+        input {
+            width: 100%; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px; border-radius: 12px; color: white; margin: 15px 0; outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: var(--primary); background: rgba(0,0,0,0.4); }
+
+        /* --- Dashboard Grid --- */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 800px; }
+        .grid-card {
+            background: var(--card-bg); padding: 40px; border-radius: 24px; cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.05); transition: 0.4s;
+        }
+        .grid-card:hover { transform: translateY(-10px); border-color: var(--primary); background: rgba(59, 130, 246, 0.1); }
+        .grid-card i { font-size: 2.5rem; display: block; margin-bottom: 15px; }
+
+        /* --- Recording Studio --- */
+        #studio-container { width: 95%; max-width: 1000px; height: 80vh; display: flex; flex-direction: column; }
+        .terminal {
+            flex-grow: 1; background: #000; border-radius: 16px; padding: 25px;
+            overflow-y: auto; text-align: left; position: relative; border: 1px solid #1e293b;
+        }
+        .live-caption-overlay {
+            color: var(--primary); font-size: 1.2rem; font-weight: 500;
+            padding: 10px; border-left: 3px solid var(--primary); background: rgba(59, 130, 246, 0.05);
+            margin-bottom: 15px; min-height: 50px; display: block;
+        }
+        .history-text { color: #94a3b8; line-height: 1.8; font-size: 1.1rem; }
+
+        .toolbar { display: flex; justify-content: center; gap: 15px; padding: 20px 0; }
+
+        .rec-dot { width: 12px; height: 12px; background: var(--danger); border-radius: 50%; display: none; }
+        .is-recording .rec-dot { display: inline-block; animation: pulse 1s infinite; }
+
+        /* --- Admin UI --- */
+        .admin-box { background: rgba(0,0,0,0.3); padding: 20px; border-radius: 16px; margin-top: 20px; text-align: left; }
+        .switch { display: flex; justify-content: space-between; margin-bottom: 10px; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Welcome -->
+    <div id="page-welcome" class="page active">
+        <h1>MOM GENERATOR</h1>
+        <p style="color: #64748b; margin-bottom: 2rem;">Secure Internal Transcription Engine for INDO-MIM</p>
+        <button class="btn btn-primary" onclick="showPage('page-login')">Get Started</button>
+    </div>
+
+    <!-- 2. Login -->
+    <div id="page-login" class="page">
+        <div style="position: absolute; top: 30px; right: 30px;">
+            <button class="btn btn-outline" onclick="showPage('page-admin-login')">Admin Mode</button>
+        </div>
+        <div class="glass-card">
+            <h2>User Login</h2>
+            <p style="font-size: 0.9rem; color: #64748b; margin-top: 5px;">ID: INDO-MIM User</p>
+            <input type="password" id="user-pass" placeholder="Enter System Password">
+            <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="auth('user')">Access Dashboard</button>
+        </div>
+    </div>
+
+    <!-- 3. Admin Login -->
+    <div id="page-admin-login" class="page">
+        <div class="glass-card" style="border-color: var(--accent);">
+            <h2 style="color: var(--accent);">Admin Authorization</h2>
+            <input type="password" id="admin-pass" placeholder="Security Token">
+            <button class="btn btn-primary" style="width: 100%; background: var(--accent); justify-content: center;" onclick="auth('admin')">Verify Admin</button>
+            <button class="btn btn-outline" style="width: 100%; margin-top: 10px; justify-content: center;" onclick="showPage('page-login')">Back</button>
+        </div>
+    </div>
+
+    <!-- 4. Admin Dashboard -->
+    <div id="page-admin-dash" class="page">
+        <div class="glass-card" style="max-width: 600px;">
+            <h2>Control Panel</h2>
+            <div class="admin-box">
+                <div class="switch"><span>Live Mode</span> <input type="checkbox" id="cfg-live" checked></div>
+                <div class="switch"><span>Upload Mode</span> <input type="checkbox" id="cfg-upload" checked></div>
+                <hr style="opacity: 0.1; margin: 15px 0;">
+                <p id="hint-user-pass" style="color: var(--primary); font-weight: bold;"></p>
+                <input type="text" id="new-user-pass" placeholder="Set New User Password">
+                <button class="btn btn-outline" style="width: 100%;" onclick="updatePass()">Update Passwords</button>
+            </div>
+            <button class="btn btn-primary" style="margin-top: 20px;" onclick="showPage('page-login')">Exit Admin</button>
+        </div>
+    </div>
+
+    <!-- 5. Main Dashboard -->
+    <div id="page-dash" class="page">
+        <h2 style="margin-bottom: 40px;">Select Application Mode</h2>
+        <div class="grid">
+            <div id="card-live" class="grid-card" onclick="startFlow('live')">
+                <i>🎤</i>
+                <h3>Live Recording</h3>
+                <p style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">Captures screen, audio, and generates real-time MOM.</p>
+            </div>
+            <div id="card-upload" class="grid-card" onclick="startFlow('upload')">
+                <i>📁</i>
+                <h3>Batch Process</h3>
+                <p style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">Upload MP4/MP3 to generate minutes from existing files.</p>
+            </div>
+        </div>
+        <button class="btn btn-outline" style="margin-top: 40px;" onclick="showPage('page-login')">Logout</button>
+    </div>
+
+    <!-- 6. Studio -->
+    <div id="page-studio" class="page">
+        <div id="studio-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 id="studio-title">Live Studio</h2>
+                <div id="rec-indicator"><span class="rec-dot"></span> LIVE</div>
+            </div>
+
+            <div class="terminal" id="terminal-screen">
+                <div id="caption-box" class="live-caption-overlay">--- Ready to Transcribe ---</div>
+                <div id="transcript-history" class="history-text"></div>
+            </div>
+
+            <div class="toolbar">
+                <button id="btn-main" class="btn btn-primary" onclick="handleStudioAction()">Start Session</button>
+                <button class="btn btn-outline" onclick="toggleCap()">Captions: <span id="cap-stat">ON</span></button>
+                <button class="btn btn-outline" style="background: var(--secondary);" onclick="downloadMOM()">Download MOM</button>
+                <button class="btn btn-outline" onclick="exitStudio()">Exit</button>
+            </div>
+            <p id="err-log" style="color: var(--danger); font-size: 0.8rem; margin-top: 10px;"></p>
+        </div>
+    </div>
+
+    <script>
+        // --- Configuration Logic ---
+        let config = JSON.parse(localStorage.getItem('mim_mom_v2')) || {
+            uPass: "1234", aPass: "admin", liveOn: true, uploadOn: true
+        };
+
+        let recognition;
+        let isRecording = false;
+        let showCaptions = true;
+        let fullTranscript = "";
+        let mediaRecorder;
+        let chunks = [];
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            if(id === 'page-admin-dash') {
+                document.getElementById('hint-user-pass').innerText = "Current User Pass: " + config.uPass;
+            }
+            if(id === 'page-dash') {
+                document.getElementById('card-live').style.display = config.liveOn ? 'block' : 'none';
+                document.getElementById('card-upload').style.display = config.uploadOn ? 'block' : 'none';
+            }
+        }
+
+        function auth(type) {
+            const up = document.getElementById('user-pass').value;
+            const ap = document.getElementById('admin-pass').value;
+            if(type === 'user' && up === config.uPass) showPage('page-dash');
+            else if(type === 'admin' && ap === config.aPass) showPage('page-admin-dash');
+            else alert("Unauthorized Access");
+        }
+
+        function updatePass() {
+            const next = document.getElementById('new-user-pass').value;
+            if(next) config.uPass = next;
+            config.liveOn = document.getElementById('cfg-live').checked;
+            config.uploadOn = document.getElementById('cfg-upload').checked;
+            localStorage.setItem('mim_mom_v2', JSON.stringify(config));
+            alert("Settings Saved");
+            showPage('page-admin-dash');
+        }
+
+        // --- Core Transcription Engine ---
+        function initSpeech() {
+            window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if(!window.SpeechRecognition) {
+                document.getElementById('err-log').innerText = "Error: Your browser does not support Speech Recognition. Use Edge or Chrome.";
+                return null;
+            }
+            
+            const rec = new SpeechRecognition();
+            rec.continuous = true;
+            rec.interimResults = true;
+            rec.lang = 'en-US';
+
+            rec.onresult = (event) => {
+                let interimText = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        fullTranscript += transcript + ". ";
+                        document.getElementById('transcript-history').innerText = fullTranscript;
+                    } else {
+                        interimText += transcript;
+                    }
+                }
+                if(showCaptions) document.getElementById('caption-box').innerText = interimText || "Listening...";
+            };
+
+            rec.onerror = (e) => {
+                document.getElementById('err-log').innerText = "Recognition Error: " + e.error + ". Make sure you are using HTTPS or a secure context.";
+                console.error(e);
+            };
+
+            return rec;
+        }
+
+        async function startFlow(mode) {
+            showPage('page-studio');
+            document.getElementById('studio-title').innerText = mode === 'live' ? 'Live Recording Session' : 'File Processing Session';
+            fullTranscript = "";
+            document.getElementById('transcript-history').innerText = "";
+            recognition = initSpeech();
+        }
+
+        async function handleStudioAction() {
+            if(!isRecording) {
+                try {
+                    // Request screen and audio
+                    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.ondataavailable = e => chunks.push(e.data);
+                    mediaRecorder.start();
+                    
+                    if(recognition) recognition.start();
+                    
+                    isRecording = true;
+                    document.getElementById('btn-main').innerText = "Stop Session";
+                    document.getElementById('btn-main').style.background = "var(--danger)";
+                    document.body.classList.add('is-recording');
+                    document.getElementById('err-log').innerText = "";
+                } catch (e) {
+                    document.getElementById('err-log').innerText = "System Error: " + e.message;
+                }
+            } else {
+                stopSession();
+            }
+        }
+
+        function stopSession() {
+            if(mediaRecorder) mediaRecorder.stop();
+            if(recognition) recognition.stop();
+            isRecording = false;
+            document.getElementById('btn-main').innerText = "Start Session";
+            document.getElementById('btn-main').style.background = "var(--primary)";
+            document.body.classList.remove('is-recording');
+            document.getElementById('caption-box').innerText = "Session Completed.";
+        }
+
+        function toggleCap() {
+            showCaptions = !showCaptions;
+            document.getElementById('cap-stat').innerText = showCaptions ? "ON" : "OFF";
+            document.getElementById('caption-box').style.display = showCaptions ? "block" : "none";
+        }
+
+        function downloadMOM() {
+            const content = `INDO-MIM MINUTES OF MEETING\nGenerated: ${new Date().toLocaleString()}\n\nTRANSCRIPT:\n${fullTranscript || "No text recorded."}`;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MOM_${Date.now()}.txt`;
+            a.click();
+        }
+
+        function exitStudio() {
+            if(isRecording) stopSession();
+            showPage('page-dash');
+        }
+    </script>
+</body>
+</html>
